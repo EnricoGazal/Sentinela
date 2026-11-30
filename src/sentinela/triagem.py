@@ -2,7 +2,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from typing import Protocol
 
-from sentinela.dominio import Alerta, Decisao, Prioridade, Sinal
+from sentinela.dominio import Alerta, Decisao, Origem, Prioridade, Sinal
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,6 +23,14 @@ class EntregaMaliciosa:
     def avaliar(self, contexto: ContextoTriagem) -> Decisao | None:
         if contexto.malicioso and contexto.alerta.sinal in (Sinal.ENTREGUE, Sinal.REGULAR):
             return Decisao(Prioridade.ALTA, "Indicador malicioso em evento não bloqueado")
+        return None
+
+
+class EmailSuspeitoNaCaixa:
+    def avaliar(self, contexto: ContextoTriagem) -> Decisao | None:
+        alerta = contexto.alerta
+        if alerta.origem is Origem.EMAIL and alerta.sinal is Sinal.SUSPEITO:
+            return Decisao(Prioridade.ALTA, "E-mail suspeito que chegou à caixa de entrada")
         return None
 
 

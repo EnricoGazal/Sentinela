@@ -6,6 +6,7 @@ from sentinela.triagem import (
     CadeiaDeRegras,
     ClassificadorComReputacao,
     ContextoTriagem,
+    EmailSuspeitoNaCaixa,
     EntregaMaliciosa,
     EventoSuspeito,
     ReputacaoLocal,
@@ -47,3 +48,26 @@ def test_adaptadores_entregam_o_mesmo_contrato():
 def test_acao_desconhecida_e_rejeitada():
     with pytest.raises(ErroEntrada, match="Ação de firewall desconhecida"):
         FirewallAdapter().normalizar({"event_id": "01", "action": "other", "src_ip": "::1"})
+
+
+def test_email_suspeito_na_caixa_tem_prioridade_sobre_ameaca_bloqueada():
+    cadeia = CadeiaDeRegras((EntregaMaliciosa(), EmailSuspeitoNaCaixa(), EventoSuspeito()))
+    reputacao = ReputacaoLocal(("malicioso.example",))
+    classificador = ClassificadorComReputacao(cadeia, reputacao)
+
+    email_suspeito = Alerta(Origem.EMAIL, "email-02", Sinal.SUSPEITO, "normal.example")
+    ameaca_bloqueada = Alerta(Origem.FIREWALL, "fw-01", Sinal.BLOQUEADO, "malicioso.example")
+
+    decisao_email = classificador.classificar(ContextoTriagem(email_suspeito))
+    decisao_firewall = classificador.classificar(ContextoTriagem(ameaca_bloqueada))
+
+    assert decisao_email.prioridade is Prioridade.ALTA
+    assert decisao_firewall.prioridade is Prioridade.MEDIA
+
+
+def test_alerta_suspeito_de_firewall_continua_com_prioridade_media():
+    cadeia = CadeiaDeRegras((EntregaMaliciosa(), EmailSuspeitoNaCaixa(), EventoSuspeito()))
+    alerta = Alerta(Origem.FIREWALL, "fw-02", Sinal.SUSPEITO, "198.51.100.7")
+
+    contexto = ContextoTriagem(alerta)
+    assert cadeia.classificar(contexto).prioridade is Prioridade.MEDIA
