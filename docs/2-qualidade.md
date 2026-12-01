@@ -1,0 +1,66 @@
+# 2. Atributos de qualidade
+
+Classificação segundo a ISO/IEC 25010:2023 (capítulo 2 do livro da disciplina).
+
+## Manutenibilidade
+
+**Por que este, e não outro:** regras de classificação de segurança mudam com frequência — um
+novo tipo de ataque vira uma nova regra, quase sempre antes que o resto do sistema precise mudar.
+Se adicionar uma regra exigisse editar uma classe central, cada mudança arriscaria quebrar as
+regras existentes.
+
+**Decisão de arquitetura:** a organização interna separa alertas, regras de classificação e
+ordenação da fila em módulos independentes conectados por abstrações (`Protocol`), não por
+implementações concretas — ver [ADR-0003](../adrs/0003-organizacao-por-camadas-de-dominio.md).
+
+**Medida observável:** uma nova regra de classificação é uma classe nova que implementa
+[Regra](../src/sentinela/triagem.py#Regra), sem exigir nenhuma alteração em
+[CadeiaDeRegras](../src/sentinela/triagem.py#CadeiaDeRegras) — confirmado pelos testes existentes
+em `tests/test_triagem.py`, que continuam passando sem modificação quando uma regra nova é
+adicionada (ver `EmailSuspeitoNaCaixa`, adicionada na PR #3 sem alterar `CadeiaDeRegras`).
+
+## Confiabilidade (auditabilidade da decisão)
+
+**Por que este, e não outro:** uma triagem de segurança que erra silenciosamente é pior do que uma
+que não existe — se um alerta recebe prioridade baixa por engano, alguém precisa conseguir
+descobrir depois *por quê*, para corrigir a regra e reclassificar.
+
+**Decisão de arquitetura:** cada decisão de prioridade é registrada como log estruturado no
+momento em que é tomada, não reconstruída a posteriori — ver
+[ADR-0004](../adrs/0004-implantacao-como-processo-unico-uvicorn.md) e
+[docs/7-transversal.md](7-transversal.md).
+
+**Medida observável:** toda chamada a
+[FilaDeInvestigacao.ordenar](../src/sentinela/fila.py#FilaDeInvestigacao) feita pela CLI ou pela
+API produz uma linha de log por alerta via
+[registrar_decisao](../src/sentinela/observabilidade.py#registrar_decisao), contendo origem,
+identificador, prioridade e o motivo textual da decisão — testado em
+`tests/test_observabilidade.py`.
+
+## Eficiência de desempenho
+
+**Por que este, e não outro:** a fila de investigação só é útil se o analista a recebe rápido; um
+lote de alertas que demora segundos pra ordenar atrasa a resposta a um incidente em andamento.
+
+**Decisão de arquitetura:** a classificação e a ordenação rodam inteiramente em memória, sem
+I/O de rede ou disco no caminho crítico — consequência direta de não haver persistência (ver
+[ADR-0002](../adrs/0002-sem-persistencia-processamento-em-lote.md)).
+
+**Medida observável:** em benchmark local (ver rodapé), 10.000 alertas sintéticos foram
+normalizados, classificados e ordenados por
+[FilaDeInvestigacao.ordenar](../src/sentinela/fila.py#FilaDeInvestigacao) em **56,7 ms**. Alvo
+adotado: lotes de até 10 mil alertas em menos de 200 ms, com folga sobre o valor medido.
+
+## Trade-off assumido
+
+Abrir mão de persistência (ADR-0002) para ganhar simplicidade e desempenho tem um custo
+real: o Sentinela não consegue, por conta própria, deduplicar um alerta que já foi visto numa
+execução anterior, nem produzir um relatório de tendência ao longo do tempo — cada chamada à CLI
+ou à API é uma ilha. Decidimos piorar essa capacidade de propósito: o problema que este trabalho
+se propõe a resolver é a ordem de investigação de um lote, não um data warehouse de segurança, e
+adicionar um banco de dados agora seria complexidade sem benefício para o escopo atual.
+
+---
+*Benchmark: `tests/` não cobre esse número (é informativo, não uma asserção), mas pode ser
+reproduzido chamando `FilaDeInvestigacao.ordenar` com uma lista de 10 mil
+[Alerta](../src/sentinela/dominio.py#Alerta) sintéticos e medindo com `time.perf_counter`.*

@@ -1,0 +1,10 @@
+graph TD
+    Ingestao["ingestao.py: FirewallAdapter, EmailAdapter"]
+    Dominio["dominio.py: Alerta, Decisao"]
+    Triagem["triagem.py: CadeiaDeRegras, ClassificadorComReputacao"]
+    Fila["fila.py: FilaDeInvestigacao"]
+
+    Ingestao -- "chamada: normalizar(evento) -> Alerta" --> Dominio
+    Triagem -- "chamada: classificar(contexto) -> Decisao" --> Dominio
+    Fila -- "chamada: ordenar(alertas)" --> Triagem
+    Fila -- "chamada" --> Dominio

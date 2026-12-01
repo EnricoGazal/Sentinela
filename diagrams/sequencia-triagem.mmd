@@ -1,0 +1,24 @@
+sequenceDiagram
+    actor Analista
+    participant CLI as cli.main
+    participant Ing as FirewallAdapter/EmailAdapter
+    participant Triagem as ClassificadorComReputacao
+    participant Fila as FilaDeInvestigacao
+    participant Log as observabilidade
+
+    Analista->>CLI: sentinela eventos.json
+    CLI->>CLI: ler_eventos(caminho)
+    loop para cada evento
+        CLI->>Ing: normalizar(evento)
+        Ing-->>CLI: Alerta
+    end
+    CLI->>Fila: ordenar(alertas)
+    loop para cada alerta
+        Fila->>Triagem: classificar(contexto)
+        Triagem-->>Fila: Decisao
+    end
+    Fila-->>CLI: lista de AlertaTriado
+    loop para cada AlertaTriado
+        CLI->>Log: registrar_decisao(alerta, decisao)
+    end
+    CLI-->>Analista: fila impressa, ordenada por prioridade
