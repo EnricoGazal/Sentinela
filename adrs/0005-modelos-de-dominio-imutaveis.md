@@ -13,8 +13,8 @@ regras seguintes na cadeia.
 
 ## Decisão
 
-Representar `Alerta` e `Decisao` ([dominio.py](../src/sentinela/dominio.py#Alerta)) e
-`ContextoTriagem` ([triagem.py](../src/sentinela/triagem.py#ContextoTriagem)) como
+Representar `Alerta` e `Decisao` ([dominio.py](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/dominio.py#L32)) e
+`ContextoTriagem` ([triagem.py](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L9)) como
 `@dataclass(frozen=True, slots=True)`: imutáveis depois de criados, e sem `__dict__` por
 instância. Mudar um campo (ex.: marcar um contexto como malicioso) cria um objeto novo via
 `dataclasses.replace`, nunca modifica o original.
@@ -38,11 +38,11 @@ o que simplifica asserções em teste (`assert alerta == Alerta(...)`, usado em 
 **Negativas:** qualquer mudança de estado (como `ClassificadorComReputacao` marcando um contexto
 como malicioso) precisa passar por `dataclasses.replace`, uma indireção a mais do que simplesmente
 atribuir um campo — ver
-[ClassificadorComReputacao](../src/sentinela/triagem.py#ClassificadorComReputacao).
+[ClassificadorComReputacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L68).
 
 ## Onde está no código
 
-[Alerta](../src/sentinela/dominio.py#Alerta) e [Decisao](../src/sentinela/dominio.py#Decisao) em
+[Alerta](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/dominio.py#L32) e [Decisao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/dominio.py#L40) em
 `dominio.py`; o uso de `replace` em
-[ClassificadorComReputacao](../src/sentinela/triagem.py#ClassificadorComReputacao). Presente desde
+[ClassificadorComReputacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L68). Presente desde
 o primeiro código do projeto (PR #2).

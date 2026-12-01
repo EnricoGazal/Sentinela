@@ -9,11 +9,11 @@ Referência: catálogo do [Refactoring Guru](https://refactoring.guru/pt-br/desi
 uma se aplicar — sem que isso vire um `if/elif` que cresce a cada regra nova (ver
 [docs/5-clean-code.md](5-clean-code.md#code-smell-evitado-desde-o-início)).
 
-**Onde está:** [Regra](../src/sentinela/triagem.py#Regra) (o protocolo),
-[EntregaMaliciosa](../src/sentinela/triagem.py#EntregaMaliciosa),
-[EmailSuspeitoNaCaixa](../src/sentinela/triagem.py#EmailSuspeitoNaCaixa),
-[EventoSuspeito](../src/sentinela/triagem.py#EventoSuspeito) e
-[CadeiaDeRegras](../src/sentinela/triagem.py#CadeiaDeRegras), que percorre as regras na ordem
+**Onde está:** [Regra](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L18) (o protocolo),
+[EntregaMaliciosa](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L22),
+[EmailSuspeitoNaCaixa](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L29),
+[EventoSuspeito](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L37) e
+[CadeiaDeRegras](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L44), que percorre as regras na ordem
 recebida e para na primeira que devolver uma `Decisao`.
 
 ```mermaid
@@ -49,13 +49,13 @@ caso antes da mais específica, sem nenhum erro de compilação ou de tipo avisa
 reputação maliciosa conhecida — mas essa checagem é uma preocupação adicional, não parte da regra
 de classificação em si, e precisa poder ser ligada ou desligada sem duplicar a cadeia de regras.
 
-**Onde está:** [ClassificadorComReputacao](../src/sentinela/triagem.py#ClassificadorComReputacao)
-envolve qualquer [Classificador](../src/sentinela/triagem.py#Classificador) (tipicamente uma
-`CadeiaDeRegras`), consulta a [Reputacao](../src/sentinela/triagem.py#Reputacao) e repassa um
+**Onde está:** [ClassificadorComReputacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L68)
+envolve qualquer [Classificador](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L14) (tipicamente uma
+`CadeiaDeRegras`), consulta a [Reputacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L56) e repassa um
 `ContextoTriagem` com `malicioso` atualizado para o classificador interno — sem alterar a cadeia.
 O mesmo padrão se repete uma segunda vez, para uma preocupação diferente: o padrão transversal de
 observabilidade ([docs/7-transversal.md](7-transversal.md)) é implementado como mais um Decorator,
-[ClassificadorObservado](../src/sentinela/observabilidade.py#ClassificadorObservado), que envolve
+[ClassificadorObservado](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/observabilidade.py#L71), que envolve
 qualquer `Classificador` (inclusive um já decorado com reputação) e registra cada decisão em log
 antes de devolvê-la — dois Decorators empilhados, cada um agregando uma preocupação sem que
 nenhum saiba da existência do outro.
@@ -92,8 +92,8 @@ nenhuma `Regra`.
 **Custo:** mais um nível de indireção para depurar — entender por que um alerta recebeu
 determinada prioridade exige olhar a cadeia, o decorador de reputação e o decorador de
 observabilidade, não um só lugar. Com dois Decorators empilhados, a ordem de montagem é uma
-escolha consciente: em [main](../src/sentinela/entrada/cli.py#main) e em
-[triar](../src/sentinela/entrada/api.py#triar), `ClassificadorObservado` envolve o
+escolha consciente: em [main](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/entrada/cli.py#L119) e em
+[triar](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/entrada/api.py#L47), `ClassificadorObservado` envolve o
 `ClassificadorComReputacao` já montado. Na camada mais externa, o observador registra exatamente
 a decisão que volta para a fila, seja qual for o comportamento das camadas internas.
 
@@ -111,13 +111,13 @@ camada mais externa evita essa armadilha.
 incompatíveis entre si e com o resto do sistema. O firewall manda `event_id`, `action`
 (`deny`/`allow`/`flag`) e `src_ip`; o e-mail manda `message_id`, `verdict`
 (`quarantined`/`delivered`/`suspicious`/`clean`) e `sender_domain`. As regras de classificação e
-a fila só sabem trabalhar com [Alerta](../src/sentinela/dominio.py#Alerta).
+a fila só sabem trabalhar com [Alerta](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/dominio.py#L32).
 
-**Onde está:** [FirewallAdapter](../src/sentinela/ingestao.py#FirewallAdapter) e
-[EmailAdapter](../src/sentinela/ingestao.py#EmailAdapter) implementam a interface-alvo
-[Normalizador](../src/sentinela/ingestao.py#Normalizador) e traduzem o formato de cada fonte para
+**Onde está:** [FirewallAdapter](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L19) e
+[EmailAdapter](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L40) implementam a interface-alvo
+[Normalizador](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L8) e traduzem o formato de cada fonte para
 `Alerta`: renomeiam os campos, convertem o vocabulário de cada fonte para o enum
-[Sinal](../src/sentinela/dominio.py#Sinal) e validam o indicador (IP normalizado com `ipaddress`,
+[Sinal](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/dominio.py#L10) e validam o indicador (IP normalizado com `ipaddress`,
 domínio em minúsculas). Nenhuma regra e nem a fila conhecem os formatos externos.
 
 ```mermaid
@@ -163,11 +163,11 @@ decidir como interpretá-lo.
 
 **Onde está:** as mesmas classes da seção anterior cumprem um segundo papel. Como Adapter, cada
 uma traduz um formato externo para `Alerta`; como Strategy, as duas são implementações
-intercambiáveis de [Normalizador](../src/sentinela/ingestao.py#Normalizador):
-[FirewallAdapter](../src/sentinela/ingestao.py#FirewallAdapter) e
-[EmailAdapter](../src/sentinela/ingestao.py#EmailAdapter) são estratégias
+intercambiáveis de [Normalizador](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L8):
+[FirewallAdapter](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L19) e
+[EmailAdapter](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L40) são estratégias
 escolhidas em tempo de execução pelo campo `origem` do evento, no dicionário `_ADAPTADORES` de
-[normalizar_evento](../src/sentinela/entrada/cli.py#normalizar_evento).
+[normalizar_evento](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/entrada/cli.py#L51).
 
 ```mermaid
 classDiagram
@@ -189,6 +189,6 @@ classDiagram
 no dicionário — nenhuma mudança em `normalizar_evento` nem nas regras de classificação.
 
 **Custo:** se um valor novo for adicionado ao enum
-[Origem](../src/sentinela/dominio.py#Origem) sem uma entrada correspondente em `_ADAPTADORES`, o
+[Origem](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/dominio.py#L5) sem uma entrada correspondente em `_ADAPTADORES`, o
 erro só aparece em tempo de execução (`KeyError`), não em tempo de checagem de tipo — o Python
 não garante que o dicionário cubra todos os valores do enum.

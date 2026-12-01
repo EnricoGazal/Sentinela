@@ -5,7 +5,7 @@
 O fluxo de "corrente" (cada PR revisa e continua o anterior, PRs #1 a #5) manteve cada mudança
 pequena e revisável — nenhum PR do histórico mistura mais de uma preocupação. A decisão de
 depender de `Protocol` desde o início (ver [ADR-0003](../adrs/0003-organizacao-por-camadas-de-dominio.md))
-compensou: adicionar a fila ([FilaDeInvestigacao](../src/sentinela/fila.py#FilaDeInvestigacao), PR
+compensou: adicionar a fila ([FilaDeInvestigacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/fila.py#L24), PR
 #4), a CLI (PR #5) e a observabilidade (PR #9) não exigiu modificar nenhuma classe de
 classificação já testada.
 

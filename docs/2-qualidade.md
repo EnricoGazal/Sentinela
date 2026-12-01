@@ -14,8 +14,8 @@ ordenação da fila em módulos independentes conectados por abstrações (`Prot
 implementações concretas — ver [ADR-0003](../adrs/0003-organizacao-por-camadas-de-dominio.md).
 
 **Medida observável:** uma nova regra de classificação é uma classe nova que implementa
-[Regra](../src/sentinela/triagem.py#Regra), sem exigir nenhuma alteração em
-[CadeiaDeRegras](../src/sentinela/triagem.py#CadeiaDeRegras) — confirmado pelos testes existentes
+[Regra](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L18), sem exigir nenhuma alteração em
+[CadeiaDeRegras](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L44) — confirmado pelos testes existentes
 em `tests/test_triagem.py`, que continuam passando sem modificação quando uma regra nova é
 adicionada (ver `EmailSuspeitoNaCaixa`, adicionada na PR #3 sem alterar `CadeiaDeRegras`).
 
@@ -31,9 +31,9 @@ momento em que é tomada, não reconstruída a posteriori — ver
 [docs/7-transversal.md](7-transversal.md).
 
 **Medida observável:** toda chamada a
-[FilaDeInvestigacao.ordenar](../src/sentinela/fila.py#FilaDeInvestigacao) feita pela CLI ou pela
+[FilaDeInvestigacao.ordenar](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/fila.py#L24) feita pela CLI ou pela
 API produz uma linha de log por alerta, via o Decorator
-[ClassificadorObservado](../src/sentinela/observabilidade.py#ClassificadorObservado), contendo
+[ClassificadorObservado](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/observabilidade.py#L71), contendo
 origem, identificador, prioridade, motivo e o `id_triagem` da execução — testado em
 `tests/test_observabilidade.py`.
 
@@ -47,13 +47,13 @@ I/O de rede ou disco no caminho crítico — consequência direta de não haver 
 [ADR-0002](../adrs/0002-sem-persistencia-processamento-em-lote.md)).
 
 **Medida observável:** em benchmark local do núcleo (ver rodapé), 10.000
-[Alerta](../src/sentinela/dominio.py#Alerta) sintéticos, já normalizados, foram classificados e
-ordenados por [FilaDeInvestigacao.ordenar](../src/sentinela/fila.py#FilaDeInvestigacao) em
+[Alerta](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/dominio.py#L32) sintéticos, já normalizados, foram classificados e
+ordenados por [FilaDeInvestigacao.ordenar](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/fila.py#L24) em
 **56,7 ms**, chamando a biblioteca diretamente — sem CLI, sem HTTP e sem a etapa de normalização.
 Alvo adotado para o núcleo: 10 mil alertas classificados e ordenados em menos de 200 ms.
 
 **Esse número não é o tamanho de lote da API.** Cada `POST /triagem` aceita no máximo
-[LIMITE_DE_EVENTOS](../src/sentinela/entrada/api.py#LIMITE_DE_EVENTOS) (1000) eventos e responde
+[LIMITE_DE_EVENTOS](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/entrada/api.py#L13) (1000) eventos e responde
 422 acima disso. O limite protege o serviço HTTP de corpos de requisição muito grandes; não vem do
 desempenho do núcleo, que comporta lotes dez vezes maiores. A CLI não tem esse limite. O tempo de
 uma requisição HTTP inclui ainda validação do corpo, normalização, serialização da resposta e
@@ -71,5 +71,5 @@ adicionar um banco de dados agora seria complexidade sem benefício para o escop
 ---
 *Benchmark: `tests/` não cobre esse número (é informativo, não uma asserção), mas pode ser
 reproduzido chamando `FilaDeInvestigacao.ordenar` com uma lista de 10 mil
-[Alerta](../src/sentinela/dominio.py#Alerta) sintéticos e medindo com `time.perf_counter`. O valor
+[Alerta](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/dominio.py#L32) sintéticos e medindo com `time.perf_counter`. O valor
 absoluto varia conforme a máquina.*
