@@ -40,11 +40,18 @@ o primeiro ponto a revisar antes de um uso real em produção.
 
 ## Onde está no código
 
-[main](../src/sentinela/entrada/cli.py#main) e [app](../src/sentinela/entrada/api.py#app) chamam
-[configurar_logging](../src/sentinela/observabilidade.py#configurar_logging), que escreve em
+[main](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/entrada/cli.py#L119) e [app](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/entrada/api.py#L15) chamam
+[configurar_logging](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/observabilidade.py#L29), que escreve em
 stderr via `logging.StreamHandler`, sem nenhum destino configurável além desse. A emissão em si
 roda dentro do Decorator
-[ClassificadorObservado](../src/sentinela/observabilidade.py#ClassificadorObservado) (ver
+[ClassificadorObservado](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/observabilidade.py#L71) (ver
 [docs/6-gof.md](../docs/6-gof.md#decorator-estrutural)), não como uma chamada solta em `main`/`app`.
 Entry point `sentinela` declarado em `pyproject.toml`. Implementado pelos PR #5 (CLI) e #9 (API e
 observabilidade).
+
+## Errata
+
+O título e a alternativa "gravar logs em arquivo local" falam em "stdout/stderr". O destino dos
+logs estruturados é **somente stderr**, como diz a seção Decisão: stdout fica reservado para a
+fila impressa pela CLI. Esta errata corrige a descrição; a decisão não muda. O texto original foi
+mantido, seguindo a regra do `CONTRIBUTING.md` de não reescrever ADR aceito.

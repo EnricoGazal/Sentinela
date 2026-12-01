@@ -38,7 +38,7 @@ decisão precisa ser substituída por uma nova ADR.
 ## Onde está no código
 
 Nenhum módulo em `src/sentinela/` importa um driver de banco ou grava em disco; a função
-[main](../src/sentinela/entrada/cli.py#main) e o endpoint
-[triar](../src/sentinela/entrada/api.py#triar) recebem a entrada, processam e devolvem/imprimem a
+[main](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/entrada/cli.py#L119) e o endpoint
+[triar](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/entrada/api.py#L47) recebem a entrada, processam e devolvem/imprimem a
 saída, sem nenhum passo intermediário de gravação. Verdadeiro desde o primeiro código do projeto
 (PR #2).

@@ -16,9 +16,13 @@ exigindo mais instâncias do que a classificação) ou quando times diferentes p
 coordenação. Nenhum dos dois é o caso: o volume é de lotes sob demanda, não um fluxo contínuo em
 escala, e um time só mantém o repositório inteiro.
 
-**Custo real:** nenhum componente pode escalar nem falhar isoladamente — se o processo cai, CLI e
-API caem juntas. Aceitável porque nenhuma parte tem um perfil de carga ou disponibilidade
-diferente das demais.
+**Custo real:** o núcleo de triagem não escala nem é implantado separadamente — ele é uma
+biblioteca carregada dentro de cada ponto de entrada. CLI e API, porém, são processos distintos: a
+CLI roda e termina a cada lote, e a API é um processo `uvicorn` de longa duração. A queda do
+servidor não impede que a CLI seja executada, e vice-versa. O que as duas compartilham é o código
+e a versão implantada: um defeito no núcleo, ou uma versão ruim do pacote, afeta as duas ao mesmo
+tempo, e não há como escalar só a classificação sem escalar o processo da API inteiro. Aceitável
+porque nenhuma parte tem um perfil de carga ou disponibilidade diferente das demais.
 
 ### Dois estilos considerados e descartados
 
@@ -71,7 +75,7 @@ graph TD
     CLI["CLI sentinela (processo Python)"]
     API["API HTTP (FastAPI/uvicorn)"]
     Core["Núcleo de triagem (biblioteca: dominio, ingestao, triagem, fila)"]
-    Logs["Logs estruturados (stdout/stderr)"]
+    Logs["Logs estruturados (JSON em stderr)"]
 
     Analista -- "chamada: linha de comando" --> CLI
     Analista -- "chamada: HTTP POST /triagem" --> API
@@ -97,13 +101,13 @@ graph TD
 ```
 
 Correspondência com o código:
-[FirewallAdapter](../src/sentinela/ingestao.py#FirewallAdapter),
-[EmailAdapter](../src/sentinela/ingestao.py#EmailAdapter),
-[Alerta](../src/sentinela/dominio.py#Alerta),
-[Decisao](../src/sentinela/dominio.py#Decisao),
-[CadeiaDeRegras](../src/sentinela/triagem.py#CadeiaDeRegras),
-[ClassificadorComReputacao](../src/sentinela/triagem.py#ClassificadorComReputacao),
-[FilaDeInvestigacao](../src/sentinela/fila.py#FilaDeInvestigacao).
+[FirewallAdapter](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L19),
+[EmailAdapter](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L40),
+[Alerta](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/dominio.py#L32),
+[Decisao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/dominio.py#L40),
+[CadeiaDeRegras](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L44),
+[ClassificadorComReputacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L68),
+[FilaDeInvestigacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/fila.py#L24).
 
 ## Diagrama de sequência — triar um lote via CLI
 
@@ -136,14 +140,14 @@ sequenceDiagram
     CLI-->>Analista: fila impressa, ordenada por prioridade
 ```
 
-Fluxo correspondente no código: [main](../src/sentinela/entrada/cli.py#main) gera um
-[novo_id_triagem](../src/sentinela/observabilidade.py#novo_id_triagem), registra os eventos
-rejeitados com [registrar_rejeicoes](../src/sentinela/observabilidade.py#registrar_rejeicoes) e
+Fluxo correspondente no código: [main](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/entrada/cli.py#L119) gera um
+[novo_id_triagem](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/observabilidade.py#L40), registra os eventos
+rejeitados com [registrar_rejeicoes](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/observabilidade.py#L63) e
 decora o classificador com
-[ClassificadorObservado](../src/sentinela/observabilidade.py#ClassificadorObservado) — é dentro
+[ClassificadorObservado](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/observabilidade.py#L71) — é dentro
 desse Decorator, chamado por
-[FilaDeInvestigacao.ordenar](../src/sentinela/fila.py#FilaDeInvestigacao) uma vez por alerta, que
-[registrar_decisao](../src/sentinela/observabilidade.py#registrar_decisao) roda — não como um
+[FilaDeInvestigacao.ordenar](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/fila.py#L24) uma vez por alerta, que
+[registrar_decisao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/observabilidade.py#L45) roda — não como um
 passo solto depois da fila pronta. Ver
 [docs/6-gof.md](6-gof.md#decorator-estrutural).
 

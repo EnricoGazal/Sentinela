@@ -14,9 +14,9 @@ uma fonte de alerta nova sem editar as classes já testadas.
 
 Organizar `src/sentinela/` por responsabilidade (`dominio`, `ingestao`, `triagem`, `fila`,
 `entrada`), onde cada módulo depende do anterior através de um `typing.Protocol`
-([Normalizador](../src/sentinela/ingestao.py#Normalizador),
-[Classificador](../src/sentinela/triagem.py#Classificador),
-[Regra](../src/sentinela/triagem.py#Regra)), nunca de uma classe concreta de outro módulo.
+([Normalizador](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L8),
+[Classificador](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L14),
+[Regra](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L18)), nunca de uma classe concreta de outro módulo.
 
 ## Alternativas consideradas
 

@@ -2,8 +2,8 @@
 
 ## SRP — Single Responsibility Principle
 
-[FirewallAdapter](../src/sentinela/ingestao.py#FirewallAdapter) só sabe interpretar o formato de
-evento do firewall; [EmailAdapter](../src/sentinela/ingestao.py#EmailAdapter) só sabe interpretar
+[FirewallAdapter](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L19) só sabe interpretar o formato de
+evento do firewall; [EmailAdapter](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L40) só sabe interpretar
 o do e-mail. Cada um muda por um motivo só: se o formato do firewall mudar, só `FirewallAdapter`
 precisa mudar — `EmailAdapter` e todo o resto do pipeline ficam intactos.
 
@@ -15,8 +15,8 @@ completamente independentes em uma classe só.
 
 Quando o grupo precisou priorizar e-mail suspeito acima de ameaça bloqueada (PR #3, commit
 `2452d45`), a mudança inteira foi uma classe nova —
-[EmailSuspeitoNaCaixa](../src/sentinela/triagem.py#EmailSuspeitoNaCaixa) — adicionada à lista de
-regras passada para [CadeiaDeRegras](../src/sentinela/triagem.py#CadeiaDeRegras).
+[EmailSuspeitoNaCaixa](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L29) — adicionada à lista de
+regras passada para [CadeiaDeRegras](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L44).
 **`CadeiaDeRegras` em si não foi tocada nessa mudança** (ver o diff do commit `2452d45`: só
 `EmailSuspeitoNaCaixa` foi acrescentada, nada foi removido ou alterado na classe que já existia).
 
@@ -25,10 +25,10 @@ classe que orquestra todas as outras regras.
 
 ## LSP — Liskov Substitution Principle
 
-[FilaDeInvestigacao](../src/sentinela/fila.py#FilaDeInvestigacao) recebe qualquer
-[Classificador](../src/sentinela/triagem.py#Classificador): tanto uma
-[CadeiaDeRegras](../src/sentinela/triagem.py#CadeiaDeRegras) pura quanto uma
-[ClassificadorComReputacao](../src/sentinela/triagem.py#ClassificadorComReputacao) que a envolve
+[FilaDeInvestigacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/fila.py#L24) recebe qualquer
+[Classificador](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L14): tanto uma
+[CadeiaDeRegras](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L44) pura quanto uma
+[ClassificadorComReputacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L68) que a envolve
 satisfazem o mesmo contrato (`classificar(contexto) -> Decisao`) e são intercambiáveis sem que
 `FilaDeInvestigacao` precise saber qual delas está recebendo — é o que `tests/test_fila.py` exercita,
 passando uma `ClassificadorComReputacao` onde o tipo declarado é só `Classificador`.
@@ -39,24 +39,24 @@ classificador — qualquer implementação do protocolo funciona.
 ## ISP — Interface Segregation Principle
 
 Os protocolos do projeto são pequenos e de um método só:
-[Normalizador.normalizar](../src/sentinela/ingestao.py#Normalizador),
-[Regra.avaliar](../src/sentinela/triagem.py#Regra),
-[Classificador.classificar](../src/sentinela/triagem.py#Classificador),
-[Reputacao.e_malicioso](../src/sentinela/triagem.py#Reputacao). Nenhuma implementação é forçada a
+[Normalizador.normalizar](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/ingestao.py#L8),
+[Regra.avaliar](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L18),
+[Classificador.classificar](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L14),
+[Reputacao.e_malicioso](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L56). Nenhuma implementação é forçada a
 existir métodos que não usa.
 
-**Efeito:** `ReputacaoLocal` ([ReputacaoLocal](../src/sentinela/triagem.py#ReputacaoLocal)) só
+**Efeito:** `ReputacaoLocal` ([ReputacaoLocal](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L60)) só
 precisa implementar `e_malicioso` — se o projeto tivesse uma interface única e genérica de
 "fonte de dados de segurança", `ReputacaoLocal` teria que implementar métodos que não fazem
 sentido pra ela.
 
 ## DIP — Dependency Inversion Principle
 
-[ClassificadorComReputacao](../src/sentinela/triagem.py#ClassificadorComReputacao) depende de
-[Classificador](../src/sentinela/triagem.py#Classificador) e
-[Reputacao](../src/sentinela/triagem.py#Reputacao) — abstrações — não de
+[ClassificadorComReputacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L68) depende de
+[Classificador](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L14) e
+[Reputacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/triagem.py#L56) — abstrações — não de
 `CadeiaDeRegras` ou `ReputacaoLocal` concretas. Da mesma forma,
-[FilaDeInvestigacao](../src/sentinela/fila.py#FilaDeInvestigacao) depende só de `Classificador`.
+[FilaDeInvestigacao](https://github.com/EnricoGazal/Sentinela/blob/4fb26484ef64d821f20dff44a4a70258ad9e6ea7/src/sentinela/fila.py#L24) depende só de `Classificador`.
 É a descrição que o próprio PR #4 já citava: "a fila depende de um protocolo `Classificador`, não
 de implementações concretas".
 
