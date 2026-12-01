@@ -91,10 +91,69 @@ nenhuma `Regra`.
 
 **Custo:** mais um nível de indireção para depurar — entender por que um alerta recebeu
 determinada prioridade exige olhar a cadeia, o decorador de reputação e o decorador de
-observabilidade, não um só lugar. Com dois Decorators empilhados, a ordem em que são montados
-também importa: em [main](../src/sentinela/entrada/cli.py#main),
-`ClassificadorObservado` envolve o `ClassificadorComReputacao` já pronto, nunca o contrário — se
-fosse ao contrário, o log registraria a decisão antes da reputação ser considerada.
+observabilidade, não um só lugar. Com dois Decorators empilhados, a ordem de montagem é uma
+escolha consciente: em [main](../src/sentinela/entrada/cli.py#main) e em
+[triar](../src/sentinela/entrada/api.py#triar), `ClassificadorObservado` envolve o
+`ClassificadorComReputacao` já montado. Na camada mais externa, o observador registra exatamente
+a decisão que volta para a fila, seja qual for o comportamento das camadas internas.
+
+Com a ordem invertida (`ClassificadorComReputacao` envolvendo `ClassificadorObservado`), o código
+atual registraria **a mesma decisão**: `ClassificadorComReputacao` só marca `malicioso` no
+contexto *antes* de delegar e devolve, sem alterar, a decisão do classificador interno — a
+reputação já teria sido considerada quando o observador fosse chamado. A diferença apareceria se
+um Decorator externo ao observador passasse a modificar a decisão *depois* de recebê-la: o log,
+por estar por dentro, registraria um valor diferente do que a fila usa. Manter o observador como
+camada mais externa evita essa armadilha.
+
+## Adapter (estrutural)
+
+**Problema concreto:** o firewall e o gateway de e-mail entregam eventos com interfaces
+incompatíveis entre si e com o resto do sistema. O firewall manda `event_id`, `action`
+(`deny`/`allow`/`flag`) e `src_ip`; o e-mail manda `message_id`, `verdict`
+(`quarantined`/`delivered`/`suspicious`/`clean`) e `sender_domain`. As regras de classificação e
+a fila só sabem trabalhar com [Alerta](../src/sentinela/dominio.py#Alerta).
+
+**Onde está:** [FirewallAdapter](../src/sentinela/ingestao.py#FirewallAdapter) e
+[EmailAdapter](../src/sentinela/ingestao.py#EmailAdapter) implementam a interface-alvo
+[Normalizador](../src/sentinela/ingestao.py#Normalizador) e traduzem o formato de cada fonte para
+`Alerta`: renomeiam os campos, convertem o vocabulário de cada fonte para o enum
+[Sinal](../src/sentinela/dominio.py#Sinal) e validam o indicador (IP normalizado com `ipaddress`,
+domínio em minúsculas). Nenhuma regra e nem a fila conhecem os formatos externos.
+
+```mermaid
+classDiagram
+    class Normalizador {
+        <<Protocol>>
+        +normalizar(evento) Alerta
+    }
+    class FirewallAdapter {
+        +normalizar(evento) Alerta
+    }
+    class EmailAdapter {
+        +normalizar(evento) Alerta
+    }
+    class EventoFirewall {
+        event_id
+        action
+        src_ip
+    }
+    class EventoEmail {
+        message_id
+        verdict
+        sender_domain
+    }
+    Normalizador <|.. FirewallAdapter
+    Normalizador <|.. EmailAdapter
+    FirewallAdapter ..> EventoFirewall : adapta
+    EmailAdapter ..> EventoEmail : adapta
+```
+
+**Benefício:** quando o formato de uma fonte muda, só o adaptador dela muda (ver
+[SRP](4-solid.md#srp--single-responsibility-principle)); o núcleo continua recebendo `Alerta`.
+
+**Custo:** a tradução descarta informação — campos do evento original que não cabem em `Alerta`
+(horário, porta, assunto do e-mail) não chegam às regras nem aos logs. Uma regra futura que
+precise deles obriga a ampliar `Alerta` e todos os adaptadores.
 
 ## Strategy (comportamental)
 
@@ -102,9 +161,11 @@ fosse ao contrário, o log registraria a decisão antes da reputação ser consi
 código que recebe um evento bruto não deveria precisar saber os detalhes de cada formato para
 decidir como interpretá-lo.
 
-**Onde está:** [Normalizador](../src/sentinela/ingestao.py#Normalizador) é o protocolo comum;
+**Onde está:** as mesmas classes da seção anterior cumprem um segundo papel. Como Adapter, cada
+uma traduz um formato externo para `Alerta`; como Strategy, as duas são implementações
+intercambiáveis de [Normalizador](../src/sentinela/ingestao.py#Normalizador):
 [FirewallAdapter](../src/sentinela/ingestao.py#FirewallAdapter) e
-[EmailAdapter](../src/sentinela/ingestao.py#EmailAdapter) são estratégias intercambiáveis,
+[EmailAdapter](../src/sentinela/ingestao.py#EmailAdapter) são estratégias
 escolhidas em tempo de execução pelo campo `origem` do evento, no dicionário `_ADAPTADORES` de
 [normalizar_evento](../src/sentinela/entrada/cli.py#normalizar_evento).
 

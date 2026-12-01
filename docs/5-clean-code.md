@@ -52,10 +52,16 @@ linter foi desligada, o que o código não diria sozinho.
 Dois tipos de erro próprios do domínio —
 [ErroEntrada](../src/sentinela/dominio.py#ErroEntrada) e
 [ErroConflito](../src/sentinela/dominio.py#ErroConflito) — em vez de deixar exceções genéricas do
-Python vazarem. Em [ler_eventos](../src/sentinela/entrada/cli.py#ler_eventos), falhas de leitura de
-arquivo (`OSError`) e de parsing (`json.JSONDecodeError`) são capturadas especificamente e
-relançadas como `ErroEntrada` com uma mensagem no contexto do domínio — nunca um `except Exception`
-genérico (a regra `BLE` do ruff, ligada em `pyproject.toml`, proíbe isso no projeto inteiro).
+Python vazarem. Na CLI, [_ler_texto](../src/sentinela/entrada/cli.py#_ler_texto) — usado por
+[ler_eventos](../src/sentinela/entrada/cli.py#ler_eventos) e por
+[ler_indicadores_maliciosos](../src/sentinela/entrada/cli.py#ler_indicadores_maliciosos) — captura
+falhas de leitura de arquivo (`OSError`) e de encoding (`UnicodeDecodeError`); `ler_eventos`
+captura também o erro de parsing (`json.JSONDecodeError`). Todas são relançadas como `ErroEntrada`
+com uma mensagem no contexto do domínio, e a CLI encerra com `Erro: ...` e código 1, sem
+traceback. Um item da lista que não é objeto JSON é rejeitado em
+[normalizar_evento](../src/sentinela/entrada/cli.py#normalizar_evento) e vira aviso daquele
+evento, sem interromper o lote. Nunca um `except Exception` genérico (a regra `BLE` do ruff,
+ligada em `pyproject.toml`, proíbe isso no projeto inteiro).
 
 ## O linter
 

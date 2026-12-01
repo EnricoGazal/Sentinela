@@ -48,3 +48,10 @@ roda dentro do Decorator
 [docs/6-gof.md](../docs/6-gof.md#decorator-estrutural)), não como uma chamada solta em `main`/`app`.
 Entry point `sentinela` declarado em `pyproject.toml`. Implementado pelos PR #5 (CLI) e #9 (API e
 observabilidade).
+
+## Errata
+
+O título e a alternativa "gravar logs em arquivo local" falam em "stdout/stderr". O destino dos
+logs estruturados é **somente stderr**, como diz a seção Decisão: stdout fica reservado para a
+fila impressa pela CLI. Esta errata corrige a descrição; a decisão não muda. O texto original foi
+mantido, seguindo a regra do `CONTRIBUTING.md` de não reescrever ADR aceito.

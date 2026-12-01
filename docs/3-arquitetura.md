@@ -16,9 +16,13 @@ exigindo mais instâncias do que a classificação) ou quando times diferentes p
 coordenação. Nenhum dos dois é o caso: o volume é de lotes sob demanda, não um fluxo contínuo em
 escala, e um time só mantém o repositório inteiro.
 
-**Custo real:** nenhum componente pode escalar nem falhar isoladamente — se o processo cai, CLI e
-API caem juntas. Aceitável porque nenhuma parte tem um perfil de carga ou disponibilidade
-diferente das demais.
+**Custo real:** o núcleo de triagem não escala nem é implantado separadamente — ele é uma
+biblioteca carregada dentro de cada ponto de entrada. CLI e API, porém, são processos distintos: a
+CLI roda e termina a cada lote, e a API é um processo `uvicorn` de longa duração. A queda do
+servidor não impede que a CLI seja executada, e vice-versa. O que as duas compartilham é o código
+e a versão implantada: um defeito no núcleo, ou uma versão ruim do pacote, afeta as duas ao mesmo
+tempo, e não há como escalar só a classificação sem escalar o processo da API inteiro. Aceitável
+porque nenhuma parte tem um perfil de carga ou disponibilidade diferente das demais.
 
 ### Dois estilos considerados e descartados
 
@@ -71,7 +75,7 @@ graph TD
     CLI["CLI sentinela (processo Python)"]
     API["API HTTP (FastAPI/uvicorn)"]
     Core["Núcleo de triagem (biblioteca: dominio, ingestao, triagem, fila)"]
-    Logs["Logs estruturados (stdout/stderr)"]
+    Logs["Logs estruturados (JSON em stderr)"]
 
     Analista -- "chamada: linha de comando" --> CLI
     Analista -- "chamada: HTTP POST /triagem" --> API

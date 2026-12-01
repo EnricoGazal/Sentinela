@@ -3,7 +3,7 @@ graph TD
     CLI["CLI sentinela (processo Python)"]
     API["API HTTP (FastAPI/uvicorn)"]
     Core["Núcleo de triagem (biblioteca: dominio, ingestao, triagem, fila)"]
-    Logs["Logs estruturados (stdout/stderr)"]
+    Logs["Logs estruturados (JSON em stderr)"]
 
     Analista -- "chamada: linha de comando" --> CLI
     Analista -- "chamada: HTTP POST /triagem" --> API

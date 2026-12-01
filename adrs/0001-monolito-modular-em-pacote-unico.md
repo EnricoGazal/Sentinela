@@ -42,3 +42,12 @@ esta decisão precisará ser revisitada.
 Toda a lógica vive em `src/sentinela/`, sem fronteiras de processo internas — ver
 [docs/3-arquitetura.md](../docs/3-arquitetura.md). Implementado a partir do PR #2 (núcleo de
 triagem), sobre a configuração do repositório do PR #1, e mantido pelos PRs seguintes.
+
+## Errata
+
+A consequência negativa acima diz que "se o processo cai, CLI e API caem juntas". Isso não é
+exato: a CLI e a API rodam em processos separados (a CLI termina a cada lote; a API é um processo
+`uvicorn`), então a queda de uma não derruba a outra. O que elas compartilham é o código e a versão
+implantada — um defeito no núcleo afeta as duas — e o núcleo não escala separadamente dos pontos
+de entrada. A decisão deste ADR não muda; ver [docs/3-arquitetura.md](../docs/3-arquitetura.md).
+O texto original foi mantido, seguindo a regra do `CONTRIBUTING.md` de não reescrever ADR aceito.
