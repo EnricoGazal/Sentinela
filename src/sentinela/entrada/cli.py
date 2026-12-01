@@ -7,7 +7,12 @@ from pathlib import Path
 from sentinela.dominio import Alerta, ErroEntrada, Origem
 from sentinela.fila import AlertaTriado, FilaDeInvestigacao
 from sentinela.ingestao import EmailAdapter, FirewallAdapter, Normalizador, texto
-from sentinela.observabilidade import configurar_logging, registrar_decisao
+from sentinela.observabilidade import (
+    ClassificadorObservado,
+    configurar_logging,
+    novo_id_triagem,
+    registrar_rejeicoes,
+)
 from sentinela.triagem import (
     CadeiaDeRegras,
     Classificador,
@@ -116,10 +121,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     for aviso in avisos:
         print(f"Aviso: {aviso}", file=sys.stderr)
 
-    classificador = montar_classificador(ler_indicadores_maliciosos(args.maliciosos))
+    id_triagem = novo_id_triagem()
+    registrar_rejeicoes(logger, avisos, id_triagem=id_triagem)
+    classificador = ClassificadorObservado(
+        montar_classificador(ler_indicadores_maliciosos(args.maliciosos)), logger, id_triagem
+    )
     fila = FilaDeInvestigacao(classificador).ordenar(alertas)
-    for triado in fila:
-        registrar_decisao(logger, triado.alerta, triado.decisao)
     print(formatar_fila(fila))
     return 0
 

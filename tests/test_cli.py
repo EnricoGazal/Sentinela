@@ -115,3 +115,21 @@ def test_main_relata_eventos_invalidos_como_aviso(tmp_path, capsys):
     assert codigo == 0
     assert "Aviso" in saida.err
     assert saida.out.strip() == "Nenhum alerta para investigar."
+
+
+def test_main_registra_decisoes_em_log_sem_alterar_a_saida_da_fila(
+    tmp_path, capsys, logs_sentinela
+):
+    eventos = [
+        {"origem": "firewall", "event_id": "fw-1", "action": "allow", "src_ip": "203.0.113.7"},
+        {"origem": "satelite", "event_id": "2"},
+    ]
+    caminho = escrever(tmp_path, "eventos.json", json.dumps(eventos))
+
+    codigo = main([str(caminho)])
+    saida = capsys.readouterr().out
+
+    assert codigo == 0
+    assert saida.strip().startswith("1. [BAIXA] firewall:fw-1")
+    assert [linha["evento"] for linha in logs_sentinela] == ["evento_rejeitado", "alerta_triado"]
+    assert len({linha["id_triagem"] for linha in logs_sentinela}) == 1
