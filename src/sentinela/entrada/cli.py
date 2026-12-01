@@ -29,11 +29,18 @@ _ADAPTADORES: dict[Origem, Normalizador] = {
 }
 
 
-def ler_eventos(caminho: Path) -> list[Mapping[str, object]]:
+def _ler_texto(caminho: Path) -> str:
     try:
-        conteudo = json.loads(caminho.read_text(encoding="utf-8"))
+        return caminho.read_text(encoding="utf-8")
     except OSError as erro:
         raise ErroEntrada(f"Não foi possível ler {caminho}: {erro}") from erro
+    except UnicodeDecodeError as erro:
+        raise ErroEntrada(f"{caminho} não está em UTF-8: {erro}") from erro
+
+
+def ler_eventos(caminho: Path) -> list[object]:
+    try:
+        conteudo = json.loads(_ler_texto(caminho))
     except json.JSONDecodeError as erro:
         raise ErroEntrada(f"JSON inválido em {caminho}: {erro}") from erro
     if not isinstance(conteudo, list):
@@ -41,7 +48,9 @@ def ler_eventos(caminho: Path) -> list[Mapping[str, object]]:
     return conteudo
 
 
-def normalizar_evento(evento: Mapping[str, object]) -> Alerta:
+def normalizar_evento(evento: object) -> Alerta:
+    if not isinstance(evento, Mapping):
+        raise ErroEntrada("O evento deve ser um objeto JSON")
     valor = texto(evento, "origem")
     try:
         origem = Origem(valor)
@@ -51,7 +60,7 @@ def normalizar_evento(evento: Mapping[str, object]) -> Alerta:
 
 
 def normalizar_todos(
-    eventos: Iterable[Mapping[str, object]],
+    eventos: Iterable[object],
 ) -> tuple[list[Alerta], list[str]]:
     alertas: list[Alerta] = []
     erros: list[str] = []
@@ -66,7 +75,7 @@ def normalizar_todos(
 def ler_indicadores_maliciosos(caminho: Path | None) -> list[str]:
     if caminho is None:
         return []
-    linhas = caminho.read_text(encoding="utf-8").splitlines()
+    linhas = _ler_texto(caminho).splitlines()
     return [linha.strip() for linha in linhas if linha.strip()]
 
 
@@ -113,6 +122,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         eventos = ler_eventos(args.eventos)
+        maliciosos = ler_indicadores_maliciosos(args.maliciosos)
     except ErroEntrada as erro:
         print(f"Erro: {erro}", file=sys.stderr)
         return 1
@@ -123,9 +133,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     id_triagem = novo_id_triagem()
     registrar_rejeicoes(logger, avisos, id_triagem=id_triagem)
-    classificador = ClassificadorObservado(
-        montar_classificador(ler_indicadores_maliciosos(args.maliciosos)), logger, id_triagem
-    )
+    classificador = ClassificadorObservado(montar_classificador(maliciosos), logger, id_triagem)
     fila = FilaDeInvestigacao(classificador).ordenar(alertas)
     print(formatar_fila(fila))
     return 0
