@@ -15,10 +15,10 @@ confiabilidade (ver [docs/2-qualidade.md](../docs/2-qualidade.md)).
 - Implantar como um único processo: o comando `sentinela` (entry point declarado em
   `pyproject.toml`) para uso em lote, ou `uvicorn sentinela.entrada.api:app` para uso como serviço
   HTTP.
-- Não gravar logs em arquivo nem enviar a um coletor externo: cada decisão é emitida como uma linha
-  JSON em stdout (saída principal) ou stderr (avisos e logs), via
-  [registrar_decisao](../src/sentinela/observabilidade.py#registrar_decisao), deixando a coleta
-  (se necessária) para a infraestrutura que rodar o processo — prática comum em contêineres.
+- Não gravar logs em arquivo nem enviar a um coletor externo: cada decisão e cada evento rejeitado
+  são emitidos como uma linha JSON em stderr; stdout (CLI) ou o corpo da resposta (API) carregam
+  só o resultado para quem pediu a triagem, nunca os logs — deixando a coleta de logs (se
+  necessária) para a infraestrutura que rodar o processo, prática comum em contêineres.
 
 ## Alternativas consideradas
 
@@ -42,5 +42,9 @@ o primeiro ponto a revisar antes de um uso real em produção.
 
 [main](../src/sentinela/entrada/cli.py#main) e [app](../src/sentinela/entrada/api.py#app) chamam
 [configurar_logging](../src/sentinela/observabilidade.py#configurar_logging), que escreve em
-stderr via `logging.StreamHandler`, sem nenhum destino configurável além desse. Entry point `sentinela`
-declarado em `pyproject.toml`. Implementado pelos PR #5 (CLI) e #9 (API e observabilidade).
+stderr via `logging.StreamHandler`, sem nenhum destino configurável além desse. A emissão em si
+roda dentro do Decorator
+[ClassificadorObservado](../src/sentinela/observabilidade.py#ClassificadorObservado) (ver
+[docs/6-gof.md](../docs/6-gof.md#decorator-estrutural)), não como uma chamada solta em `main`/`app`.
+Entry point `sentinela` declarado em `pyproject.toml`. Implementado pelos PR #5 (CLI) e #9 (API e
+observabilidade).

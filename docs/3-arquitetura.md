@@ -112,6 +112,7 @@ sequenceDiagram
     actor Analista
     participant CLI as cli.main
     participant Ing as FirewallAdapter/EmailAdapter
+    participant Obs as ClassificadorObservado
     participant Triagem as ClassificadorComReputacao
     participant Fila as FilaDeInvestigacao
     participant Log as observabilidade
@@ -120,23 +121,30 @@ sequenceDiagram
     CLI->>CLI: ler_eventos(caminho)
     loop para cada evento
         CLI->>Ing: normalizar(evento)
-        Ing-->>CLI: Alerta
+        Ing-->>CLI: Alerta (ou erro, que vira aviso)
     end
-    CLI->>Fila: ordenar(alertas)
+    CLI->>Log: registrar_rejeicoes(avisos, id_triagem)
+    CLI->>Fila: ordenar(alertas), classificador = Obs
     loop para cada alerta
-        Fila->>Triagem: classificar(contexto)
-        Triagem-->>Fila: Decisao
+        Fila->>Obs: classificar(contexto)
+        Obs->>Triagem: classificar(contexto)
+        Triagem-->>Obs: Decisao
+        Obs->>Log: registrar_decisao(alerta, decisao, id_triagem)
+        Obs-->>Fila: Decisao
     end
     Fila-->>CLI: lista de AlertaTriado
-    loop para cada AlertaTriado
-        CLI->>Log: registrar_decisao(alerta, decisao)
-    end
     CLI-->>Analista: fila impressa, ordenada por prioridade
 ```
 
-Fluxo correspondente no código: [main](../src/sentinela/entrada/cli.py#main) orquestra
-[normalizar_todos](../src/sentinela/entrada/cli.py#normalizar_todos),
-[FilaDeInvestigacao.ordenar](../src/sentinela/fila.py#FilaDeInvestigacao) e
-[registrar_decisao](../src/sentinela/observabilidade.py#registrar_decisao), nessa ordem.
+Fluxo correspondente no código: [main](../src/sentinela/entrada/cli.py#main) gera um
+[novo_id_triagem](../src/sentinela/observabilidade.py#novo_id_triagem), registra os eventos
+rejeitados com [registrar_rejeicoes](../src/sentinela/observabilidade.py#registrar_rejeicoes) e
+decora o classificador com
+[ClassificadorObservado](../src/sentinela/observabilidade.py#ClassificadorObservado) — é dentro
+desse Decorator, chamado por
+[FilaDeInvestigacao.ordenar](../src/sentinela/fila.py#FilaDeInvestigacao) uma vez por alerta, que
+[registrar_decisao](../src/sentinela/observabilidade.py#registrar_decisao) roda — não como um
+passo solto depois da fila pronta. Ver
+[docs/6-gof.md](6-gof.md#decorator-estrutural).
 
 As fontes Mermaid destes diagramas estão em `diagrams/`.

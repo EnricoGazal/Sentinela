@@ -32,9 +32,9 @@ momento em que é tomada, não reconstruída a posteriori — ver
 
 **Medida observável:** toda chamada a
 [FilaDeInvestigacao.ordenar](../src/sentinela/fila.py#FilaDeInvestigacao) feita pela CLI ou pela
-API produz uma linha de log por alerta via
-[registrar_decisao](../src/sentinela/observabilidade.py#registrar_decisao), contendo origem,
-identificador, prioridade e o motivo textual da decisão — testado em
+API produz uma linha de log por alerta, via o Decorator
+[ClassificadorObservado](../src/sentinela/observabilidade.py#ClassificadorObservado), contendo
+origem, identificador, prioridade, motivo e o `id_triagem` da execução — testado em
 `tests/test_observabilidade.py`.
 
 ## Eficiência de desempenho

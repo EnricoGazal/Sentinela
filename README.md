@@ -46,9 +46,14 @@ sentinela eventos.json
 
 ```bash
 uvicorn sentinela.entrada.api:app --reload
-# GET  /health   -> {"status": "ok"}
-# POST /triagem  -> recebe a mesma lista de eventos do exemplo acima, devolve a fila ordenada
+curl -s localhost:8000/health
+curl -s -X POST localhost:8000/triagem -H 'content-type: application/json' \
+  -d '{"eventos": [{"origem": "firewall", "event_id": "fw-01", "action": "deny", "src_ip": "198.51.100.23"}], "maliciosos": []}'
 ```
+
+`POST /triagem` recebe `{"eventos": [...], "maliciosos": [...]}` (lote de até 1000 eventos;
+`maliciosos` é opcional) e devolve `{"id_triagem": "...", "fila": [...], "avisos": [...]}` — o
+`id_triagem` correlaciona a resposta com as linhas de log dessa execução.
 
 ### Testes e lint
 

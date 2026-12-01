@@ -17,10 +17,18 @@ verdade.
   [configurar_logging](../src/sentinela/observabilidade.py#configurar_logging): cada linha de log
   do processo sai como um objeto JSON em stderr (timestamp, nível, evento e dados), não texto
   livre — consumível por qualquer coletor de log padrão.
-- [registrar_decisao](../src/sentinela/observabilidade.py#registrar_decisao): chamada para cada
-  alerta triado, tanto por [main](../src/sentinela/entrada/cli.py#main) quanto por
-  [triar](../src/sentinela/entrada/api.py#triar) — a mesma função de observabilidade cobre os dois
-  pontos de entrada, sem duplicação.
+- [ClassificadorObservado](../src/sentinela/observabilidade.py#ClassificadorObservado): um
+  Decorator (ver [docs/6-gof.md](6-gof.md#decorator-estrutural)) que envolve o classificador real
+  e chama [registrar_decisao](../src/sentinela/observabilidade.py#registrar_decisao) no momento
+  exato em que cada alerta é classificado — tanto [main](../src/sentinela/entrada/cli.py#main)
+  quanto [triar](../src/sentinela/entrada/api.py#triar) usam o mesmo Decorator, sem duplicar o
+  laço de log.
+- [registrar_rejeicoes](../src/sentinela/observabilidade.py#registrar_rejeicoes): eventos que
+  falham na normalização (campo inválido, origem desconhecida) também geram log — o evento
+  descartado não some sem rastro, vira uma linha `evento_rejeitado` em nível `WARNING`.
+- [novo_id_triagem](../src/sentinela/observabilidade.py#novo_id_triagem): cada execução (uma
+  chamada da CLI, ou uma requisição à API) gera um identificador que aparece em toda linha de log
+  daquela execução — sem ele, as linhas de requisições simultâneas à API se misturariam.
 - [health](../src/sentinela/entrada/api.py#health): endpoint `GET /health`, devolve `{"status":
   "ok"}` sempre que o processo está respondendo — o mínimo que uma ferramenta de orquestração
   (ou um simples `curl` em CI/CD) precisa pra decidir se o serviço está saudável.
@@ -28,11 +36,13 @@ verdade.
 ## Exemplo real
 
 ```json
-{"timestamp": "2026-11-30T23:10:00+00:00", "nivel": "INFO", "evento": "alerta_triado", "origem": "email", "identificador": "em-01", "indicador": "evil.example", "prioridade": "alta", "motivo": "E-mail suspeito que chegou à caixa de entrada"}
+{"timestamp": "2026-12-01T02:12:51.626888+00:00", "nivel": "INFO", "evento": "alerta_triado", "id_triagem": "b8ed650e236d4a88bde3d0f0abfc164f", "origem": "firewall", "identificador": "fw-1", "indicador": "203.0.113.7", "prioridade": "alta", "motivo": "Indicador malicioso em evento não bloqueado"}
 ```
 
-Esse log, por si só, responde "qual alerta, de qual fonte, recebeu qual prioridade e por quê" —
-sem precisar reprocessar o lote original.
+Esse log, por si só, responde "qual alerta, de qual fonte, recebeu qual prioridade e por quê, em
+qual execução" — sem precisar reprocessar o lote original. O `id_triagem` é o mesmo devolvido no
+campo `id_triagem` da resposta de `POST /triagem`, então dá pra cruzar a resposta da API com as
+linhas de log que ela gerou.
 
 ## O que ficou de fora (de propósito)
 

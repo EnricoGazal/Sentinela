@@ -53,6 +53,12 @@ de classificação em si, e precisa poder ser ligada ou desligada sem duplicar a
 envolve qualquer [Classificador](../src/sentinela/triagem.py#Classificador) (tipicamente uma
 `CadeiaDeRegras`), consulta a [Reputacao](../src/sentinela/triagem.py#Reputacao) e repassa um
 `ContextoTriagem` com `malicioso` atualizado para o classificador interno — sem alterar a cadeia.
+O mesmo padrão se repete uma segunda vez, para uma preocupação diferente: o padrão transversal de
+observabilidade ([docs/7-transversal.md](7-transversal.md)) é implementado como mais um Decorator,
+[ClassificadorObservado](../src/sentinela/observabilidade.py#ClassificadorObservado), que envolve
+qualquer `Classificador` (inclusive um já decorado com reputação) e registra cada decisão em log
+antes de devolvê-la — dois Decorators empilhados, cada um agregando uma preocupação sem que
+nenhum saiba da existência do outro.
 
 ```mermaid
 classDiagram
@@ -66,9 +72,17 @@ classDiagram
         -_reputacao: Reputacao
         +classificar(contexto) Decisao
     }
+    class ClassificadorObservado {
+        -_classificador: Classificador
+        -_logger: Logger
+        -_id_triagem: str
+        +classificar(contexto) Decisao
+    }
     Classificador <|.. CadeiaDeRegras
     Classificador <|.. ClassificadorComReputacao
+    Classificador <|.. ClassificadorObservado
     ClassificadorComReputacao o-- Classificador
+    ClassificadorObservado o-- Classificador
 ```
 
 **Benefício:** `CadeiaDeRegras` não sabe que reputação existe; `ClassificadorComReputacao` poderia
@@ -76,8 +90,11 @@ ser removida (classificando sem reputação) ou substituída por outra decoraç�
 nenhuma `Regra`.
 
 **Custo:** mais um nível de indireção para depurar — entender por que um alerta recebeu
-determinada prioridade exige olhar tanto a cadeia quanto o decorador de reputação, não um só
-lugar.
+determinada prioridade exige olhar a cadeia, o decorador de reputação e o decorador de
+observabilidade, não um só lugar. Com dois Decorators empilhados, a ordem em que são montados
+também importa: em [main](../src/sentinela/entrada/cli.py#main),
+`ClassificadorObservado` envolve o `ClassificadorComReputacao` já pronto, nunca o contrário — se
+fosse ao contrário, o log registraria a decisão antes da reputação ser considerada.
 
 ## Strategy (comportamental)
 
