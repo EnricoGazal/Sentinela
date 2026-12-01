@@ -1,0 +1,9 @@
+graph TD
+    Analista["Analista de segurança (pessoa)"]
+    Sentinela["Sentinela (sistema)"]
+    Firewall["Ferramenta de firewall (sistema externo)"]
+    EmailGW["Gateway de e-mail (sistema externo)"]
+
+    Firewall -- "arquivo/chamada: eventos deny/allow/flag" --> Sentinela
+    EmailGW -- "arquivo/chamada: eventos verdict" --> Sentinela
+    Sentinela -- "fluxo: fila de investigação ordenada" --> Analista
