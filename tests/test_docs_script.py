@@ -7,6 +7,7 @@ from scripts.docs import (
     erro_do_link,
     linha_do_simbolo,
     links_em,
+    main,
     permalink,
     substituir_por_permalinks,
 )
@@ -46,6 +47,16 @@ def test_linha_do_simbolo_rejeita_simbolo_inexistente(tmp_path):
 
     with pytest.raises(ErroDocumentacao):
         linha_do_simbolo(arquivo_py, "NaoExiste")
+
+
+def test_linha_do_simbolo_encontra_constante_anotada(tmp_path):
+    arquivo_py = escrever(
+        tmp_path / "modulo.py",
+        "LIMITE: int = 10\n\n\n_ADAPTADORES: dict[str, int] = {}\n",
+    )
+
+    assert linha_do_simbolo(arquivo_py, "LIMITE") == 1
+    assert linha_do_simbolo(arquivo_py, "_ADAPTADORES") == 4
 
 
 def test_erro_do_link_aceita_link_valido(tmp_path):
@@ -93,3 +104,14 @@ def test_substituir_por_permalinks_reescreve_o_arquivo_md(tmp_path, monkeypatch)
     assert conteudo == (
         "Veja [Alvo](https://github.com/dono/repo/blob/abc123/src/modulo.py#L1) aqui."
     )
+
+
+def test_main_permalinks_com_link_quebrado_nao_lanca_traceback(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr("scripts.docs.RAIZ", tmp_path)
+    escrever(tmp_path / "src" / "modulo.py", "class Outro:\n    pass\n")
+    escrever(tmp_path / "docs" / "arquivo.md", "[Alvo](../src/modulo.py#Alvo)")
+
+    codigo = main(["permalinks", "--repo", "dono/repo", "--sha", "abc123"])
+
+    assert codigo == 1
+    assert "Alvo" in capsys.readouterr().err

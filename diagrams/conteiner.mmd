@@ -1,0 +1,13 @@
+graph TD
+    Analista["Analista de segurança"]
+    CLI["CLI sentinela (processo Python)"]
+    API["API HTTP (FastAPI/uvicorn)"]
+    Core["Núcleo de triagem (biblioteca: dominio, ingestao, triagem, fila)"]
+    Logs["Logs estruturados (stdout/stderr)"]
+
+    Analista -- "chamada: linha de comando" --> CLI
+    Analista -- "chamada: HTTP POST /triagem" --> API
+    CLI -- "chamada" --> Core
+    API -- "chamada" --> Core
+    CLI -- "fluxo" --> Logs
+    API -- "fluxo" --> Logs

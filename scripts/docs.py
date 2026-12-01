@@ -56,6 +56,8 @@ def no_define_simbolo(no: ast.AST, simbolo: str) -> bool:
         return no.name == simbolo
     if isinstance(no, ast.Assign):
         return any(isinstance(alvo, ast.Name) and alvo.id == simbolo for alvo in no.targets)
+    if isinstance(no, ast.AnnAssign):
+        return isinstance(no.target, ast.Name) and no.target.id == simbolo
     return False
 
 
@@ -133,7 +135,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("Todos os links de código na documentação são válidos.")
         return 0
 
-    substituir_por_permalinks(args.repo, args.sha)
+    try:
+        substituir_por_permalinks(args.repo, args.sha)
+    except ErroDocumentacao as erro:
+        print(f"Erro: {erro}", file=sys.stderr)
+        print(
+            "Rode 'python scripts/docs.py verificar' primeiro para achar todos os links quebrados.",
+            file=sys.stderr,
+        )
+        return 1
     print("Links convertidos em permalinks.")
     return 0
 
