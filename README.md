@@ -14,13 +14,13 @@ ordem em que devem ser investigados.
 
 ## Integrantes
 
-| GitHub |
-|---|
-| [@EnricoGazal](https://github.com/EnricoGazal) |
-| [@lucasjoaquims](https://github.com/lucasjoaquims) |
-| [@Luc7s](https://github.com/Luc7s) |
-| [@gabriel1324-afk](https://github.com/gabriel1324-afk) |
-| [@edubborsatto](https://github.com/edubborsatto) |
+| Nome | GitHub |
+|---|---|
+| Enrico Gazal Regazzini | [@EnricoGazal](https://github.com/EnricoGazal) |
+| Lucas Joaquim de Souza | [@lucasjoaquims](https://github.com/lucasjoaquims) |
+| Lucas Ferro | [@Luc7s](https://github.com/Luc7s) |
+| Gabriel Jesus Vilares | [@gabriel1324-afk](https://github.com/gabriel1324-afk) |
+| Eduardo Borsatto | [@edubborsatto](https://github.com/edubborsatto) |
 
 ## Como instalar e rodar
 

@@ -40,5 +40,5 @@ esta decisão precisará ser revisitada.
 ## Onde está no código
 
 Toda a lógica vive em `src/sentinela/`, sem fronteiras de processo internas — ver
-[docs/3-arquitetura.md](../docs/3-arquitetura.md). Implementado desde o PR #1 (configuração do
-repositório) e mantido por todos os PRs seguintes.
+[docs/3-arquitetura.md](../docs/3-arquitetura.md). Implementado a partir do PR #2 (núcleo de
+triagem), sobre a configuração do repositório do PR #1, e mantido pelos PRs seguintes.

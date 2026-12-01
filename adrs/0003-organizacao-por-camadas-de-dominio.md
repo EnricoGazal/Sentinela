@@ -42,4 +42,4 @@ concreta de `Classificador` passada a ela, não basta ler `fila.py` sozinho.
 ## Onde está no código
 
 A estrutura de pastas em [docs/3-arquitetura.md](../docs/3-arquitetura.md) e os `Protocol` citados
-acima. Estabelecido pelo PR #2 (núcleo de triagem) e mantido pelos PRs #4, #5 e #6.
+acima. Estabelecido pelo PR #2 (núcleo de triagem) e mantido pelos PRs #4, #5 e #9.

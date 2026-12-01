@@ -45,4 +45,4 @@ atribuir um campo — ver
 [Alerta](../src/sentinela/dominio.py#Alerta) e [Decisao](../src/sentinela/dominio.py#Decisao) em
 `dominio.py`; o uso de `replace` em
 [ClassificadorComReputacao](../src/sentinela/triagem.py#ClassificadorComReputacao). Presente desde
-o commit inicial do projeto (PR #1).
+o primeiro código do projeto (PR #2).

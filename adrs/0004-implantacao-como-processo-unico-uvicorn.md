@@ -43,4 +43,4 @@ o primeiro ponto a revisar antes de um uso real em produção.
 [main](../src/sentinela/entrada/cli.py#main) e [app](../src/sentinela/entrada/api.py#app) chamam
 [configurar_logging](../src/sentinela/observabilidade.py#configurar_logging), que escreve em
 stderr via `logging.StreamHandler`, sem nenhum destino configurável além desse. Entry point `sentinela`
-declarado em `pyproject.toml`. Implementado pelos PR #5 (CLI) e #6 (API e observabilidade).
+declarado em `pyproject.toml`. Implementado pelos PR #5 (CLI) e #9 (API e observabilidade).

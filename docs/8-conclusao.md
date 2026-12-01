@@ -32,10 +32,7 @@ esta documentação.
 
 - Shvets, A. *Refactoring.Guru* — catálogo de code smells e padrões de projeto.
   <https://refactoring.guru/pt-br>.
-- Livro-texto da disciplina Padrões e Arquitetura de Software (PUC-Campinas, 2026-2) — referência
-  usada para os capítulos de atributos de qualidade (ISO/IEC 25010:2023), estilos de arquitetura,
-  ADRs e padrões transversais citados ao longo deste documento.
-
-  > **Pendência do grupo:** preencher aqui a referência bibliográfica completa do livro (autor,
-  > título, edição, ano, editora) antes da entrega final — não temos essa informação neste
-  > documento gerado durante o desenvolvimento.
+- *Estilos Arquiteturais de Software: guia de consulta*. Livro-texto da disciplina Padrões e
+  Arquitetura de Software (PUC-Campinas, 2026-2), usado para os capítulos de atributos de qualidade
+  (ISO/IEC 25010:2023), estilos de arquitetura, ADRs e padrões transversais citados ao longo
+  deste documento.
